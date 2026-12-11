@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merry Christmas, my love</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pro.css">
 </head>
 <body>
 
@@ -39,10 +41,8 @@
 <section id="scene-globe" class="scene snowy page">
   <div class="pines top"></div>
   <div class="globe-scenery" aria-hidden="true">
-    <span class="aurora"></span>
-    <span class="ridge ridge-back"></span>
-    <span class="ridge ridge-front"></span>
-    <span class="globe-forest"></span>
+    <span class="aurora"></span><span class="ridge ridge-back"></span>
+    <span class="ridge ridge-front"></span><span class="globe-forest"></span>
   </div>
   <button class="back" data-back>&larr; Back</button>
   <div class="bubble b1">You make my winters warmer</div>
@@ -65,14 +65,14 @@
   <h2 class="book-title">Our Memory Book</h2>
   <div class="book">
     <figure class="polaroid big"><img data-photo="1" alt="Memory 1"></figure>
-    <p class="note n1">we are literally so cute together!</p>
+    <p class="note n1">we are literally so cute together! <small>&mdash; us, always &#9825;</small></p>
     <svg class="arrow" viewBox="0 0 120 40"><path d="M2 30 C40 0 80 0 112 20 M100 10 L113 21 L98 28" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"/></svg>
     <figure class="stamp"><img data-photo="2" alt="Memory 2"></figure>
-    <div class="film f1"><img data-photo="3" alt=""><img data-photo="4" alt=""><img data-photo="5" alt=""></div>
-    <div class="film f2"><img data-photo="6" alt=""><img data-photo="7" alt=""></div>
+    <div class="film f1"><img data-photo="3" alt="Memory 3"><img data-photo="4" alt="Memory 4"><img data-photo="5" alt="Memory 5"></div>
+    <div class="film f2"><img data-photo="6" alt="Memory 6"><img data-photo="7" alt="Memory 7"></div>
     <div class="sparkle s1">&#10022;</div><div class="sparkle s2">&#10022;</div>
     <div class="hearts">&#10084; &#10084;<br>&#10084;</div>
-    <div class="snowman-corner"></div>
+    <p class="book-hint">&#10024; Tap any photo to open the memory &#10024;</p>
   </div>
 </section>
 
@@ -81,11 +81,30 @@
   <div class="pines top"></div>
   <button class="back" data-back>&larr; Back</button>
   <div class="letter"><div id="letter-text"></div></div>
-  <div class="snowman-corner big"></div>
 </section>
 
+<!-- PHOTO LIGHTBOX -->
+<div id="lb" aria-hidden="true" role="dialog" aria-label="Memory">
+  <div class="lb-card">
+    <figure class="lb-photo"><img id="lb-img" alt=""><span class="lb-glare"></span></figure>
+    <div class="lb-text">
+      <small id="lb-num"></small>
+      <h3 id="lb-title"></h3>
+      <p id="lb-msg"></p>
+      <div class="lb-nav">
+        <button id="lb-prev" aria-label="Previous">&larr;</button>
+        <span id="lb-dots"></span>
+        <button id="lb-next" aria-label="Next">&rarr;</button>
+      </div>
+    </div>
+    <button id="lb-close" aria-label="Close">&times;</button>
+  </div>
+</div>
+
+<div id="float-hearts" aria-hidden="true"></div>
 <audio id="background-music" src="Wham! - Last Christmas (Lyrics).mp3" autoplay loop preload="auto"></audio>
 <div id="snow-layer"></div>
 <script src="script.js"></script>
+<script src="pro.js"></script>
 </body>
 </html>

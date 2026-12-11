@@ -530,3 +530,260 @@ function typeLetter() {
     if (i < LETTER.length) setTimeout(step, 38);
   })();
 }
+/* PRO add-on: load AFTER script.js */
+(() => {
+  const add = (tag, attrs) => Object.assign(document.head.appendChild(document.createElement(tag)), attrs);
+  add("link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" });
+  add("link", { rel: "stylesheet", href: "pro.css" });
+
+  /* aurora + bokeh layer on every themed page */
+  document.querySelectorAll(".scene.snowy, #scene-globe").forEach(s => {
+    const fx = document.createElement("div"); fx.className = "fx"; fx.setAttribute("aria-hidden", "true");
+    s.prepend(fx);
+  });
+
+  /* golden sparkle trail following the cursor / finger */
+  let last = 0;
+  addEventListener("pointermove", e => {
+    const now = performance.now(); if (now - last < 45) return; last = now;
+    const t = document.createElement("span"); t.className = "trail";
+    t.textContent = Math.random() > .5 ? "✦" : "✧";
+    t.style.left = e.clientX + "px"; t.style.top = e.clientY + "px";
+    t.style.fontSize = 8 + Math.random() * 12 + "px";
+    t.style.setProperty("--dx", Math.random() * 40 - 20 + "px");
+    document.body.appendChild(t); setTimeout(() => t.remove(), 900);
+  });
+  /* PRO add-on: loads AFTER script.js */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* =========================================================
+     EDIT THESE: title + message for each of the 7 photos
+     ========================================================= */
+  const MEMORIES = [
+    { t: "Where it all began", m: "I still smile when I think about this day.\nI didn't know it yet, but my whole world was about to change." },
+    { t: "My favourite smile", m: "Of all the things I love about you,\nthis smile is the one that gets me every single time." },
+    { t: "Just us being us", m: "No plans, no rush, no filter.\nThese are the moments I'd choose over anything." },
+    { t: "Laughing until it hurts", m: "You are the only person who can make me laugh\nuntil I forget every bad day I ever had." },
+    { t: "Adventures with you", m: "Wherever we go, it feels like home\nas long as you're next to me." },
+    { t: "Cozy and warm", m: "Cold outside, but with you\nit always feels like the warmest place on earth." },
+    { t: "And many more to come", m: "This is only the beginning of our story.\nI can't wait to make a thousand more memories with you. ♡" }
+  ];
+  /* ========================================================= */
+
+  /* aurora/vignette layer on every themed page */
+  $$(".scene.snowy").forEach(s => {
+    const fx = document.createElement("div"); fx.className = "fx"; fx.setAttribute("aria-hidden", "true"); s.prepend(fx);
+  });
+
+  /* golden sparkle trail */
+  let last = 0;
+  addEventListener("pointermove", e => {
+    const now = performance.now(); if (now - last < 80) return; last = now;
+    const t = document.createElement("span"); t.className = "trail";
+    t.textContent = Math.random() > .5 ? "✦" : "✧";
+    t.style.left = e.clientX + "px"; t.style.top = e.clientY + "px";
+    t.style.fontSize = 8 + Math.random() * 12 + "px";
+    t.style.setProperty("--dx", Math.random() * 40 - 20 + "px");
+    document.body.appendChild(t); setTimeout(() => t.remove(), 900);
+  });
+
+  /* music button */
+  const m = $("#background-music");
+  if (m) {
+    const b = document.createElement("button"); b.id = "music-btn"; b.setAttribute("aria-label", "Toggle music");
+    const sync = () => b.textContent = m.paused ? "🔇" : "🎵";
+    b.onclick = e => { e.stopPropagation(); m.paused ? m.play() : m.pause(); };
+    m.addEventListener("play", sync); m.addEventListener("pause", sync); sync();
+    document.body.appendChild(b);
+  }
+
+  /* floating hearts (book + letter pages) */
+  const hl = $("#float-hearts");
+  function heart(x) {
+    const h = document.createElement("span"); h.className = "fh"; h.textContent = Math.random() > .3 ? "♥" : "♡";
+    h.style.left = (x ?? Math.random() * 100) + (x == null ? "vw" : "px");
+    h.style.fontSize = 12 + Math.random() * 22 + "px";
+    h.style.setProperty("--dx", Math.random() * 120 - 60 + "px");
+    h.style.setProperty("--r", Math.random() * 60 - 30 + "deg");
+    h.style.animationDuration = 6 + Math.random() * 5 + "s";
+    hl.appendChild(h); setTimeout(() => h.remove(), 11500);
+  }
+  setInterval(() => {
+    if (document.hidden) return;
+    if ($("#scene-book.active") || $("#scene-letter.active") || $("#lb.on")) heart();
+  }, 700);
+
+  /* 3D tilt on memory-book photos */
+  $$(".book img[data-photo]").forEach(img => {
+    img.addEventListener("pointermove", e => {
+      const r = img.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      img.style.setProperty("--ry", x * 22 + "deg"); img.style.setProperty("--rx", -y * 22 + "deg");
+    });
+    img.addEventListener("pointerleave", () => { img.style.setProperty("--ry", "0deg"); img.style.setProperty("--rx", "0deg"); });
+  });
+
+  /* ---------- Lightbox ---------- */
+  const lb = $("#lb"), lbImg = $("#lb-img"), lbPhoto = $(".lb-photo"), msg = $("#lb-msg"), dots = $("#lb-dots");
+  dots.innerHTML = MEMORIES.map(() => "<i></i>").join("");
+  let cur = 0, tid = 0;
+
+  function type(text) {
+    const id = ++tid; let i = 0; msg.textContent = ""; msg.classList.add("typing");
+    (function step() {
+      if (id !== tid) return;
+      msg.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(step, 28); else msg.classList.remove("typing");
+    })();
+  }
+  function open(i) {
+    cur = (i + MEMORIES.length) % MEMORIES.length;
+    const src = $(`.book img[data-photo="${cur + 1}"]`);
+    lbImg.style.opacity = 0;
+    setTimeout(() => { lbImg.src = src.currentSrc || src.src; lbImg.style.opacity = 1; }, 120);
+    lbImg.style.transition = "opacity .3s";
+    $("#lb-num").textContent = `Memory ${cur + 1} of ${MEMORIES.length}`;
+    $("#lb-title").textContent = MEMORIES[cur].t;
+    $$("i", dots).forEach((d, k) => d.classList.toggle("on", k === cur));
+    type(MEMORIES[cur].m);
+    lb.classList.add("on"); lb.setAttribute("aria-hidden", "false");
+  }
+  function close() { lb.classList.remove("on"); lb.setAttribute("aria-hidden", "true"); tid++; }
+
+  $$(".book img[data-photo]").forEach(img => img.addEventListener("click", e => {
+    e.stopPropagation(); open(+img.dataset.photo - 1);
+    for (let k = 0; k < 14; k++) setTimeout(() => heart(e.clientX + Math.random() * 80 - 40), k * 40);
+  }));
+  $("#lb-close").onclick = close;
+  $("#lb-prev").onclick = () => open(cur - 1);
+  $("#lb-next").onclick = () => open(cur + 1);
+  lb.addEventListener("click", e => { if (e.target === lb) close(); });
+  addEventListener("keydown", e => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") open(cur - 1);
+    if (e.key === "ArrowRight") open(cur + 1);
+  });
+  /* swipe on mobile */
+  let sx = null;
+  lb.addEventListener("pointerdown", e => sx = e.clientX);
+  lb.addEventListener("pointerup", e => {
+    if (sx == null) return; const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 70) open(cur + (dx < 0 ? 1 : -1));
+  });
+  /* 3D tilt + moving glare on the big photo */
+  lb.addEventListener("pointermove", e => {
+    const r = lbPhoto.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    const cx = Math.max(-.8, Math.min(.8, x)), cy = Math.max(-.8, Math.min(.8, y));
+    lbPhoto.style.setProperty("--ry", cx * 18 + "deg"); lbPhoto.style.setProperty("--rx", -cy * 18 + "deg");
+    lbPhoto.style.setProperty("--gx", (x + .5) * 100 + "%"); lbPhoto.style.setProperty("--gy", (y + .5) * 100 + "%");
+  });
+  lb.addEventListener("pointerleave", () => { lbPhoto.style.setProperty("--ry", "0deg"); lbPhoto.style.setProperty("--rx", "0deg"); });
+})();
+
+/* ===== GIFT 1: snow globe polish ===== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const scene = $("#scene-globe"), gw = $(".globe-wrap", scene), globe = $(".globe", scene), base = $(".globe-base", scene);
+  scene.insertAdjacentHTML("beforeend", '<h2 class="globe-title">Our Little Snow Globe</h2>');
+  $(".fx", scene)?.insertAdjacentHTML("beforeend", '<i class="spot"></i>');
+  base.insertAdjacentHTML("beforeend", '<em class="key"></em>');
+  gw.insertAdjacentHTML("beforeend", '<p class="globe-hint">Drag to spin · Tap to shake ❄</p>');
+
+  /* bubbles take turns glowing (on phones, one message at a time) */
+  const bs = $$(".bubble", scene); let bi = 0;
+  const cyc = () => { bs.forEach((b, i) => b.classList.toggle("on", i === bi)); bi = (bi + 1) % bs.length; };
+  cyc(); setInterval(() => { if (scene.classList.contains("active")) cyc(); }, 3600);
+
+  /* gold glitter swirling inside the glass */
+  const cv = document.createElement("canvas"); cv.className = "glit"; cv.width = cv.height = 520; globe.appendChild(cv);
+  const c = cv.getContext("2d"), COL = ["255,224,140", "255,255,255", "255,170,200", "170,220,255"]; let ps = [];
+  function spawn(n, burst) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 110;
+      ps.push({ x: 130 + Math.cos(a) * r, y: 130 + Math.sin(a) * r, vx: (Math.random() - .5) * (burst ? 5 : .6), vy: (Math.random() - .8) * (burst ? 5 : .6),
+        l: 1, d: .008 + Math.random() * .012, s: 1 + Math.random() * 2.4, c: COL[(Math.random() * 4) | 0] });
+    }
+    if (ps.length > 260) ps.splice(0, ps.length - 260);
+  }
+  let was = false;
+  (function loop() {
+    const on = scene.classList.contains("active");
+    if (on) {
+      if (!was) spawn(60, true);
+      if (Math.random() < .08) spawn(1, false);
+      c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 260, 260); c.globalCompositeOperation = "lighter";
+      ps = ps.filter(p => p.l > 0);
+      ps.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += .02; p.vx *= .98; p.l -= p.d;
+        c.fillStyle = `rgba(${p.c},${Math.max(0, p.l) * (.5 + .5 * Math.sin(p.l * 30 + p.x))})`;
+        c.beginPath(); c.arc(p.x, p.y, p.s, 0, 6.3); c.fill();
+      });
+    }
+    was = on; requestAnimationFrame(loop);
+  })();
+
+  /* tap / drag / shake the phone */
+  const wob = () => { gw.classList.remove("wob"); void gw.offsetWidth; gw.classList.add("wob"); };
+  const shakeIt = () => { try { shk = 14; } catch (e) {} wob(); spawn(40, true); };
+  let down = false, lastShake = 0;
+  gw.addEventListener("pointerdown", () => { down = true; spawn(30, true); });
+  addEventListener("pointerup", () => down = false);
+  gw.addEventListener("pointermove", () => { if (down) spawn(2, true); });
+  gw.addEventListener("click", shakeIt);
+  addEventListener("devicemotion", e => {
+    const a = e.accelerationIncludingGravity; if (!a || !scene.classList.contains("active")) return;
+    if (Math.abs(Math.hypot(a.x || 0, a.y || 0, a.z || 0) - 9.8) > 14 && performance.now() - lastShake > 600) { lastShake = performance.now(); shakeIt(); }
+  });
+})();
+
+/* ===== SMOOTHNESS: adaptive quality for the 3D tree ===== */
+(() => {
+  try {
+    const low = innerWidth < 700 || (navigator.hardwareConcurrency || 4) <= 4;
+    /* cap pixel ratio (retina screens render up to 4x the pixels for little visual gain) */
+    const cap = low ? 1.25 : 1.5;
+    removeEventListener("resize", resize);
+    resize = function () {
+      DPR = Math.min(devicePixelRatio || 1, cap);
+      W = cv.width = innerWidth * DPR; H = cv.height = innerHeight * DPR;
+      SC = Math.min(H * .42, W * .5); OX = W / 2; OY = H * .74; buildBG();
+    };
+    addEventListener("resize", resize); resize();
+    /* start lighter, then let the frame-time governor trim further if the device struggles */
+    needles.length = low ? 4200 : 7500;
+    disc.length = low ? 1500 : 2200;
+    lights.length = low ? 70 : 100;
+    let n = 0, sum = 0, cuts = 0, good = 0, prev = performance.now();
+    (function gov(now) {
+      const dt = now - prev; prev = now;
+      if (document.querySelector("#scene-tree.active") && dt < 200) {
+        sum += dt; n++;
+        if (n === 45) {
+          const avg = sum / n; n = 0; sum = 0;
+          if (avg > 22 && cuts < 3) {
+            cuts++; good = 0;
+            needles.length = Math.max(2500, needles.length * .7 | 0);
+            disc.length = Math.max(800, disc.length * .7 | 0);
+            lights.length = Math.max(40, lights.length * .7 | 0);
+            NEAR.length = Math.max(8, NEAR.length * .6 | 0);
+            BOK.length = Math.max(6, BOK.length * .6 | 0);
+          } else if (++good >= 3) return;   // stable: stop monitoring
+        }
+      }
+      requestAnimationFrame(gov);
+    })(prev);
+  } catch (e) { console.warn("perf tweak skipped", e); }
+})();
+
+  /* music on/off button */
+  const m = document.getElementById("background-music");
+  if (m) {
+    const b = document.createElement("button"); b.id = "music-btn"; b.setAttribute("aria-label", "Toggle music");
+    const sync = () => b.textContent = m.paused ? "🔇" : "🎵";
+    b.onclick = e => { e.stopPropagation(); m.paused ? m.play() : m.pause(); };
+    m.addEventListener("play", sync); m.addEventListener("pause", sync); sync();
+    document.body.appendChild(b);
+  }
+})();
